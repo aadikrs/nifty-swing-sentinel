@@ -79,7 +79,7 @@ def rank_candidates(cands: list[dict]) -> list[dict]:
     return sorted(cands, key=lambda c: (-(c["rs"] if c["rs"] is not None else -math.inf), c["symbol"]))
 
 
-def run_backtest(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: Config, sessions: int = 250,
+def run_backtest(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: Config, sessions: int = 750,
                  sectors: dict[str, str] | None = None) -> dict:
     sectors = sectors or {}
     sec = lambda s: sectors.get(s, s)  # noqa: E731
@@ -186,7 +186,7 @@ def summarize(trades: list[dict], cfg: Config, counts: dict | None = None) -> di
     }
 
 
-def compare_variants(frames, index_df, cfg: Config, variants: list[dict], sessions: int = 250, sectors=None) -> list[dict]:
+def compare_variants(frames, index_df, cfg: Config, variants: list[dict], sessions: int = 750, sectors=None) -> list[dict]:
     """Run the replay under config overrides (e.g. target 2.0R vs 2.5R) and return headline stats."""
     out = []
     for ov in variants:
