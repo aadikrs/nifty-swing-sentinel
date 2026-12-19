@@ -1,9 +1,0 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-html { background: #EEF1F4; color: #14213D; -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-variant-numeric: tabular-nums; padding-bottom: env(safe-area-inset-bottom); }
-:focus-visible { outline: 2px solid #E09F1F; outline-offset: 2px; }
-.num { font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
