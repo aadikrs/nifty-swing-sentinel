@@ -38,7 +38,7 @@ class Config:
     max_open_positions: int = 2
     max_per_sector: int = 1
     rs_lookback: int = 20               # relative strength vs Nifty: (1+stock ret)/(1+Nifty ret)
-    min_rs: float = 1.0                 # 0 = rank only; e.g. 1.0 = must outperform Nifty
+    min_rs: float = 0.0                 # 0 = rank only; e.g. 1.0 = must outperform Nifty
 
     # --- replay cost model (net view) ---
     slippage_mode: str = "pct"          # "pct" (percent per side) | "flat" (rupees per share per side)

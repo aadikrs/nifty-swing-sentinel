@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Daily EOD scan. Usage: python scanner/scan.py [--no-alert] [--force] [--backtest]"""
 from __future__ import annotations
+from dataclasses import replace
 
 import argparse
 import json
@@ -82,6 +83,7 @@ def main() -> int:
 
     if args.backtest:
         sectors = {sym: sector_of(sym) for sym in frames}
+        bt_cfg = replace(cfg, min_rs=1.0)
         bt = run_backtest(frames, index_df, cfg, sectors=sectors)
         if args.compare:
             bt["compare"] = compare_variants(frames, index_df, cfg, [
