@@ -17,7 +17,7 @@ class MarketDataProvider(ABC):
     name = "abstract"
 
     @abstractmethod
-    def get_history(self, symbol: str, sessions: int = 300) -> pd.DataFrame:
+    def get_history(self, symbol: str, sessions: int = 750) -> pd.DataFrame:
         """Adjusted daily OHLCV, oldest first. Raise on failure."""
 
     def prefetch(self, symbols: list[str]) -> None:  # optional batch hook
@@ -70,7 +70,7 @@ class YFinanceProvider(MarketDataProvider):
             chunk = todo[i : i + 25]
             for attempt in range(self.retries):
                 try:
-                    raw = yf.download([self.ticker(s) for s in chunk], period="2y", interval="1d", group_by="ticker",
+                    raw = yf.download([self.ticker(s) for s in chunk], period="5y", interval="1d", group_by="ticker",
                                       auto_adjust=True, threads=True, progress=False)
                     for s in chunk:
                         t = self.ticker(s)
@@ -82,7 +82,7 @@ class YFinanceProvider(MarketDataProvider):
                 except Exception:
                     time.sleep(2 ** attempt)
 
-    def get_history(self, symbol: str, sessions: int = 300) -> pd.DataFrame:
+    def get_history(self, symbol: str, sessions: int = 750) -> pd.DataFrame:
         if symbol in self._mem:
             return self._mem[symbol].tail(sessions)
         df = self._read_cache(symbol)
@@ -92,7 +92,7 @@ class YFinanceProvider(MarketDataProvider):
             last_err: Exception | None = None
             for attempt in range(self.retries):
                 try:
-                    raw = yf.Ticker(self.ticker(symbol)).history(period="2y", interval="1d", auto_adjust=True)
+                    raw = yf.Ticker(self.ticker(symbol)).history(period="5y", interval="1d", auto_adjust=True)
                     df = normalize(raw)
                     if len(df):
                         df.to_csv(self._path(symbol))
@@ -113,7 +113,7 @@ class SeedProvider(MarketDataProvider):
     def __init__(self, frames: dict[str, pd.DataFrame]):
         self.frames = frames
 
-    def get_history(self, symbol: str, sessions: int = 300) -> pd.DataFrame:
+    def get_history(self, symbol: str, sessions: int = 750) -> pd.DataFrame:
         return self.frames[symbol].tail(sessions)
 
 
@@ -122,7 +122,7 @@ class BhavcopyProvider(MarketDataProvider):
     COLS-indexed frames. Keep strategy code untouched."""
     name = "nse-bhavcopy"
 
-    def get_history(self, symbol: str, sessions: int = 300) -> pd.DataFrame:
+    def get_history(self, symbol: str, sessions: int = 750) -> pd.DataFrame:
         raise NotImplementedError("Implement NSE bhavcopy ingestion here.")
 
 
@@ -131,7 +131,7 @@ class KiteProvider(MarketDataProvider):
     kite.historical_data(token, from, to, 'day'), then normalize()."""
     name = "kite"
 
-    def get_history(self, symbol: str, sessions: int = 300) -> pd.DataFrame:
+    def get_history(self, symbol: str, sessions: int = 750) -> pd.DataFrame:
         raise NotImplementedError("Implement Kite Connect historical_data here.")
 
 
