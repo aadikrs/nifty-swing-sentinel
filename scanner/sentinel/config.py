@@ -25,8 +25,8 @@ class Config:
     # "green_only": enter on a buy-stop above a green trigger candle's high.
     # "break_trigger_high": the NEXT session must close above the trigger high first (entry = that close).
     # ("follow_through" is accepted as a legacy alias.)
-    #trigger_mode: str = "break_trigger_high"
-    trigger_mode: str = "buy_stop"  # "buy_stop" = enter on a buy-stop above the trigger candle's high
+    trigger_mode: str = "break_trigger_high"
+    #trigger_mode: str = "buy_stop"  # "buy_stop" = enter on a buy-stop above the trigger candle's high
     require_rejection_pattern: bool = False
     tick: float = 0.05                  # NSE tick size for entry buffers
 

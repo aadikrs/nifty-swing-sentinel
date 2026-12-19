@@ -39,8 +39,8 @@ def test_single_signal_baseline_hits_target():
 
 
 def test_default_trigger_mode_is_break_trigger_high():
-    #assert Config().trigger_mode == "break_trigger_high"
-    assert Config().trigger_mode == "buy_stop"
+    assert Config().trigger_mode == "break_trigger_high"
+    #assert Config().trigger_mode == "buy_stop"
     assert Config().max_open_positions == 2 and Config().max_per_sector == 1 and Config().time_exit_sessions == 25
 
 
