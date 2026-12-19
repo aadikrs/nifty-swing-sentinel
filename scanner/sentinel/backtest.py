@@ -82,6 +82,8 @@ def rank_candidates(cands: list[dict]) -> list[dict]:
 def run_backtest(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: Config, sessions: int = 750,
                  sectors: dict[str, str] | None = None) -> dict:
     sectors = sectors or {}
+    if len(index_df):
+        print(f"[backtest] index bars={len(index_df)} range={index_df.index[0].date()}..{index_df.index[-1].date()}", flush=True)
     sec = lambda s: sectors.get(s, s)  # noqa: E731
     e50s = {s: ema(df["Close"], cfg.ema_slow) for s, df in frames.items()}
     where = {s: {d: i for i, d in enumerate(df.index)} for s, df in frames.items()}
