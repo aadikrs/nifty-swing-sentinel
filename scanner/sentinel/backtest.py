@@ -33,7 +33,7 @@ def _simulate(df: pd.DataFrame, e50: pd.Series, t: int, setup: str, entry: float
     else:  # confirmation already printed on the signal day: assume next-open fill
         fill = float(nxt["Open"])
     r = fill - stop
-    if r <= 0:
+    if r <= 0 or (r / fill) < 0.003:  # skip <0.3% degenerate stop distances
         return None
     target = fill + cfg.target_multiple * r
     last_k = t + cfg.time_exit_sessions
@@ -127,6 +127,8 @@ def run_backtest(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: C
             tr = _simulate(df, e50s[c["symbol"]], c["i"], p.setup, p.entry, p.stop, cfg)
             if not tr:
                 continue
+            if tr["r"] < -3.0:
+                print(f"[outlier] {c['symbol']} {ds} r={tr['r']} entry={tr['entry']} stop={tr['stop']} exit={tr['exit']}", flush=True)
             plan = size_position(cfg.pool, cfg.risk_pct, tr["entry"], tr["stop"], cfg.target_multiple)
             if plan.shares < 1 and plan.flag and "Wide" in plan.flag:
                 counts["skipped_wide_stop"] += 1
