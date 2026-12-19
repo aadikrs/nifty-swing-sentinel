@@ -23,7 +23,7 @@ class MarketDataProvider(ABC):
     def prefetch(self, symbols: list[str]) -> None:  # optional batch hook
         return None
 
-    def get_index(self, sessions: int = 300) -> pd.DataFrame:
+    def get_index(self, sessions: int = 750) -> pd.DataFrame:
         return self.get_history(INDEX_SYMBOL, sessions)
 
 
