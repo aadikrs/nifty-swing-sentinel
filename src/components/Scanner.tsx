@@ -42,9 +42,9 @@ export default function Scanner({ scan, settings, onPick }: Props) {
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="border-b border-rule text-mute">
-            <tr>{["Ticker", "Setup", "Checks", "Entry", "Stop", "Target", "Shares", "Capital", "Data"].map((h) => <th key={h} className="px-2 py-2 font-medium">{h}</th>)}</tr>
+            <tr>{["Ticker", "Setup", "Checks", "RS 20d", "Entry", "Stop", "Target", "Shares", "Capital", "Data"].map((h) => <th key={h} className="px-2 py-2 font-medium">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map(({ r, plan }) => <Row key={r.symbol} r={r} plan={plan} onPick={onPick} />)}
@@ -52,7 +52,7 @@ export default function Scanner({ scan, settings, onPick }: Props) {
         </table>
       </div>
       <p className="mt-3 text-xs text-mute">
-        Checks = rules passed out of rules required. It is an explainable checklist, not a win probability. Share counts use your Journal settings ({inr(settings.pool)} pool, {(settings.riskPct * 100).toFixed(1)}% risk, {settings.targetMultiple}R).
+        Checks = rules passed out of rules required (an explainable checklist, not a win probability). RS 20d above 1.00 means the stock beat Nifty over 20 sessions; passing rows are sorted strongest first. Share counts use your Journal settings ({inr(settings.pool)} pool, {(settings.riskPct * 100).toFixed(1)}% risk, {settings.targetMultiple}R).
       </p>
     </Panel>
   );
@@ -64,6 +64,7 @@ function Row({ r, plan, onPick }: { r: Result; plan: ReturnType<typeof sizePosit
       <td className="px-2 py-2 font-semibold"><button className="underline decoration-rule underline-offset-4" onClick={() => onPick(r.symbol)}>{r.symbol}</button></td>
       <td className="px-2 py-2"><SetupBadge s={r.setup} /></td>
       <td className={`px-2 py-2 ${r.passed ? "text-gain" : "text-loss"}`}>{r.score}</td>
+      <td className={`px-2 py-2 num ${r.rs20 != null && r.rs20 >= 1 ? "text-gain" : "text-mute"}`} title="20-session return vs Nifty 50 (1.00 = in line)">{r.rs20 != null ? r.rs20.toFixed(2) : "—"}</td>
       <td className="px-2 py-2 num">{px(r.entry)}</td>
       <td className="px-2 py-2 num">{px(r.stop)}</td>
       <td className="px-2 py-2 num">{px(plan?.target ?? null)}</td>
