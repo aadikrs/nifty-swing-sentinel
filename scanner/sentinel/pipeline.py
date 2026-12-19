@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from .config import Config
-from .indicators import ema
+from .indicators import ema, relative_strength
 from .providers import assess_quality
 from .sizing import size_position
 from .strategy import Check, check_regime, evaluate_symbol
@@ -32,7 +32,7 @@ def chart_block(df: pd.DataFrame, cfg: Config) -> dict:
     }
 
 
-def scan_symbol(symbol: str, df: pd.DataFrame, regime: dict, session: pd.Timestamp, cfg: Config) -> dict:
+def scan_symbol(symbol: str, df: pd.DataFrame, regime: dict, session: pd.Timestamp, cfg: Config, index_df: pd.DataFrame | None = None) -> dict:
     badge, notes = assess_quality(df, session, cfg.min_bars)
     base = {"symbol": symbol, "quality": {"badge": badge, "notes": notes}}
     if badge == "Incomplete":
@@ -64,7 +64,11 @@ def scan_symbol(symbol: str, df: pd.DataFrame, regime: dict, session: pd.Timesta
         "target": plan["target"] if plan else None,
         "plan": plan,
         "extra": prim["extra"],
+        "rs20": None,
     }
+    if index_df is not None:
+        rs = relative_strength(df["Close"], index_df["Close"], cfg.rs_lookback)
+        out["rs20"] = None if rs is None else round(rs, 3)
     out.update(chart_block(df, cfg))
     return out
 
@@ -73,13 +77,14 @@ def build_payload(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: 
                   failed: list[str] | None = None, demo: bool = False) -> dict:
     session = index_df.index[-1]
     regime = check_regime(index_df, cfg)
-    results = [scan_symbol(s, df, regime, session, cfg) for s, df in frames.items()]
+    results = [scan_symbol(s, df, regime, session, cfg, index_df) for s, df in frames.items()]
     for s in failed or []:
         results.append({"symbol": s, "passed": False, "setup": None, "score": "0/1",
                         "quality": {"badge": "Incomplete", "notes": ["download failed"]},
                         "checks": [Check("data", "Data complete", False, "download failed").to_dict()],
                         "close": None, "entry": None, "stop": None, "target": None, "plan": None})
-    results.sort(key=lambda r: (not r["passed"], -(int(r["score"].split("/")[0]) / max(int(r["score"].split("/")[1]), 1)), r["symbol"]))
+    # passing rows first, strongest relative-strength leaders on top; then near-misses by checklist score
+    results.sort(key=lambda r: (not r["passed"], -(r.get("rs20") or 0) if r["passed"] else -(int(r["score"].split("/")[0]) / max(int(r["score"].split("/")[1]), 1)), r["symbol"]))
     passing = [r for r in results if r["passed"]]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -103,7 +108,7 @@ def build_payload(frames: dict[str, pd.DataFrame], index_df: pd.DataFrame, cfg: 
 
 def compact(payload: dict) -> dict:
     """History snapshot: no bars, only passing rows."""
-    keep = ("symbol", "setup", "score", "entry", "stop", "target", "plan")
+    keep = ("symbol", "setup", "score", "entry", "stop", "target", "plan", "rs20")
     return {
         "session_date": payload["session_date"],
         "regime": payload["regime"],

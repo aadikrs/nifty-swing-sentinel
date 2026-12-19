@@ -38,8 +38,8 @@ def test_pullback_fails_without_zone_touch(cfg):
     assert "zone" in [x.key for x in r.checks if not x.passed]
 
 
-def test_follow_through_mode(cfg):
-    cfg.trigger_mode = "follow_through"
+def test_break_trigger_high_mode(cfg):
+    cfg.trigger_mode = "break_trigger_high"
     c = pullback_closes() + [178.0]
     o = list(np.r_[c[0], c[:-1]])
     o[-2] = 171.0
@@ -87,3 +87,23 @@ def test_regime_gate_blocks_and_toggles(cfg):
     assert not evaluate_symbol(pullback_frame(), off, cfg)["passed"]
     cfg.regime_gate = False
     assert evaluate_symbol(pullback_frame(), off, cfg)["passed"]
+
+
+def test_legacy_follow_through_alias_matches_break_trigger_high(cfg):
+    c = pullback_closes() + [178.0]
+    o = list(np.r_[c[0], c[:-1]])
+    o[-2] = 171.0
+    f = make_frame(c, opens=o)
+    cfg.trigger_mode = "follow_through"
+    a = evaluate_pullback(f, cfg)
+    cfg.trigger_mode = "break_trigger_high"
+    b = evaluate_pullback(f, cfg)
+    assert a.passed and b.passed and a.entry == b.entry
+
+
+def test_require_rejection_pattern_toggle(cfg):
+    f = pullback_frame()
+    cfg.require_rejection_pattern = False
+    assert next(c for c in evaluate_pullback(f, cfg).checks if c.key == "pattern").required is False
+    cfg.require_rejection_pattern = True
+    assert next(c for c in evaluate_pullback(f, cfg).checks if c.key == "pattern").required is True

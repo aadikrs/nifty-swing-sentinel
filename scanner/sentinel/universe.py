@@ -23,3 +23,29 @@ def load_universe(include_next50: bool, path: str | Path | None = None) -> list[
     if path and Path(path).exists():
         return json.loads(Path(path).read_text())
     return NIFTY_50 + (NEXT_50 if include_next50 else [])
+
+
+_SECTOR_GROUPS = {
+    "Banks": "HDFCBANK ICICIBANK AXISBANK KOTAKBANK SBIN BANKBARODA CANBK PNB",
+    "Finance": "BAJFINANCE BAJAJFINSV SHRIRAMFIN JIOFIN CHOLAFIN PFC RECLTD IRFC BAJAJHLDNG",
+    "Insurance": "HDFCLIFE SBILIFE ICICIGI LICI",
+    "IT": "TCS INFY HCLTECH WIPRO TECHM",
+    "Auto": "MARUTI M&M BAJAJ-AUTO EICHERMOT TMPV TVSMOTOR HYUNDAI",
+    "Oil & Gas": "RELIANCE ONGC BPCL IOC GAIL COALINDIA",
+    "Power": "NTPC POWERGRID ADANIGREEN ADANIPOWER",
+    "Metals": "TATASTEEL JSWSTEEL HINDALCO JINDALSTEL VEDL",
+    "Healthcare": "SUNPHARMA CIPLA DRREDDY TORNTPHARM ZYDUSLIFE APOLLOHOSP MAXHEALTH",
+    "FMCG": "HINDUNILVR ITC NESTLEIND TATACONSUM BRITANNIA DABUR GODREJCP VBL UNITDSPR",
+    "Cement": "ULTRACEMCO GRASIM AMBUJACEM SHREECEM",
+    "Infra & Realty": "LT ADANIPORTS DLF LODHA",
+    "Consumer": "TITAN TRENT ASIANPAINT ETERNAL INDIGO DMART NAUKRI HAVELLS PIDILITIND",
+    "Capital Goods": "BEL HAL ABB SIEMENS CGPOWER BOSCHLTD SOLARINDS",
+    "Telecom": "BHARTIARTL",
+    "Conglomerate": "ADANIENT",
+}
+SECTORS = {sym: sec for sec, syms in _SECTOR_GROUPS.items() for sym in syms.split()}
+
+
+def sector_of(symbol: str) -> str:
+    """Unknown symbols get their own sector so they are never lumped together."""
+    return SECTORS.get(symbol, symbol)

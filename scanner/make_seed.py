@@ -11,9 +11,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sentinel.backtest import run_backtest  # noqa: E402
+from sentinel.backtest import compare_variants, run_backtest  # noqa: E402
 from sentinel.config import Config  # noqa: E402
 from sentinel.pipeline import build_payload, compact  # noqa: E402
+from sentinel.universe import sector_of  # noqa: E402
 from sentinel.strategy import check_regime, evaluate_symbol  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,9 +40,10 @@ def trend(n, start, drift, vol, rng):
 def pullback(rng, start, scale=1.0):
     up = trend(200, start, 0.0035, 0.009, rng)
     last = up[-1]
-    tail = last * np.array([0.985, 0.972, 0.965, 0.985]) if scale == 1 else last * np.array([0.96, 0.92, 0.9, 0.95])
+    # dip toward the 20 EMA, green trigger bar, then a close above the trigger high (break_trigger_high mode)
+    tail = last * (np.array([0.985, 0.972, 0.962, 0.978, 0.995]) if scale == 1 else np.array([0.96, 0.92, 0.9, 0.94, 0.97]))
     f = frame(np.r_[up, tail], 1_500_000, rng)
-    f.iloc[-1, f.columns.get_loc("Open")] = tail[-2] * 0.992
+    f.iloc[-2, f.columns.get_loc("Open")] = tail[-3] * 0.99
     return f
 
 
@@ -97,7 +99,10 @@ def main():
     (DATA / "history" / f"{END}.json").write_text(json.dumps(compact(payload), separators=sep))
     (DATA / "history" / "index.json").write_text(json.dumps([END]))
     (DATA / "alert_state.json").write_text("{}")
-    bt = run_backtest(frames, index, cfg, sessions=140)
+    demo_sectors = {"DEMOPULL1": "Banks", "DEMOPULL2": "Banks", "DEMOBRK1": "IT", "DEMOBRK2": "Auto", "DEMOWIDE": "Metals"}
+    sectors = {k: demo_sectors.get(k, sector_of(k)) for k in frames}
+    bt = run_backtest(frames, index, cfg, sessions=140, sectors=sectors)
+    bt["compare"] = compare_variants(frames, index, cfg, [{"target_multiple": 2.0}, {"target_multiple": 2.5}], sessions=140, sectors=sectors)
     bt["demo"] = True
     (DATA / "backtest.json").write_text(json.dumps(bt, separators=sep))
     print(payload["summary"], bt["stats"])

@@ -22,9 +22,27 @@ class Config:
     slope_sessions: int = 5
     pullback_sessions: int = 3          # zone touch within the last 1-3 sessions
     swing_lookback: int = 15            # bars before the pullback used as structural swing low
-    trigger_mode: str = "green_only"    # "green_only" | "follow_through"
+    # "green_only": enter on a buy-stop above a green trigger candle's high.
+    # "break_trigger_high": the NEXT session must close above the trigger high first (entry = that close).
+    # ("follow_through" is accepted as a legacy alias.)
+    trigger_mode: str = "break_trigger_high"
     require_rejection_pattern: bool = False
     tick: float = 0.05                  # NSE tick size for entry buffers
+
+    # --- exits (used by the replay) ---
+    time_exit_sessions: int = 25
+    trend_exit: str = "none"            # "none" | "close_below_ema50"
+
+    # --- replay portfolio constraints ---
+    max_open_positions: int = 2
+    max_per_sector: int = 1
+    rs_lookback: int = 20               # relative strength vs Nifty: (1+stock ret)/(1+Nifty ret)
+    min_rs: float = 0.0                 # 0 = rank only; e.g. 1.0 = must outperform Nifty
+
+    # --- replay cost model (net view) ---
+    slippage_mode: str = "pct"          # "pct" (percent per side) | "flat" (rupees per share per side)
+    slippage_value: float = 0.10
+    brokerage_per_order: float = 0.0    # delivery brokerage; many brokers charge 0
 
     # --- Setup B: tight consolidation breakout ---
     base_len: int = 10

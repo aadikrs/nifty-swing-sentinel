@@ -18,7 +18,8 @@ def make_frame(closes, opens=None, vols=None, end="2026-12-18", wick=0.3):
 
 @pytest.fixture
 def cfg():
-    return Config()
+    # tests for the green-only candle path pin the mode; the library default is "break_trigger_high"
+    return Config(trigger_mode="green_only")
 
 
 @pytest.fixture

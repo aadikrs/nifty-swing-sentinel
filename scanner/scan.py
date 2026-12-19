@@ -11,12 +11,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sentinel.alerts import format_message, load_state, select_new_alerts, send_telegram  # noqa: E402
-from sentinel.backtest import run_backtest  # noqa: E402
+from sentinel.backtest import compare_variants, run_backtest  # noqa: E402
 from sentinel.config import Config  # noqa: E402
 from sentinel.holidays import is_trading_day  # noqa: E402
 from sentinel.pipeline import build_payload, compact  # noqa: E402
 from sentinel.providers import YFinanceProvider  # noqa: E402
-from sentinel.universe import load_universe  # noqa: E402
+from sentinel.universe import load_universe, sector_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
@@ -33,6 +33,7 @@ def main() -> int:
     ap.add_argument("--no-alert", action="store_true")
     ap.add_argument("--force", action="store_true", help="ignore holiday calendar and same-session check")
     ap.add_argument("--backtest", action="store_true")
+    ap.add_argument("--compare", action="store_true", help="with --backtest: also compare target 2.0R vs 2.5R and both trigger modes")
     args = ap.parse_args()
 
     today = datetime.now(IST).date()
@@ -80,7 +81,14 @@ def main() -> int:
         print("No new signals to alert.")
 
     if args.backtest:
-        write_json(DATA / "backtest.json", run_backtest(frames, index_df, cfg))
+        sectors = {sym: sector_of(sym) for sym in frames}
+        bt = run_backtest(frames, index_df, cfg, sectors=sectors)
+        if args.compare:
+            bt["compare"] = compare_variants(frames, index_df, cfg, [
+                {"target_multiple": 2.0}, {"target_multiple": 2.5},
+                {"trigger_mode": "green_only"}, {"trend_exit": "close_below_ema50"},
+            ], sectors=sectors)
+        write_json(DATA / "backtest.json", bt)
         print("Backtest written.")
     return 0
 

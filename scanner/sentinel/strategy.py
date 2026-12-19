@@ -74,7 +74,7 @@ def check_regime(index_df: pd.DataFrame, cfg: Config) -> dict:
 # ---------------------------------------------------------------- Setup A
 def evaluate_pullback(df: pd.DataFrame, cfg: Config) -> SetupResult:
     n = len(df)
-    follow = cfg.trigger_mode == "follow_through"
+    follow = cfg.trigger_mode in ("break_trigger_high", "follow_through")
     pos = n - 2 if follow else n - 1
     need = cfg.ema_slow + cfg.slope_sessions + cfg.pullback_sessions + cfg.swing_lookback
     if n < need + 1:

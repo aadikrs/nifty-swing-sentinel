@@ -72,3 +72,16 @@ def candle_pattern(prev, row) -> str | None:
     if is_lower_wick_rejection(row):
         return "lower-wick rejection"
     return None
+
+
+def relative_strength(stock_close: pd.Series, index_close: pd.Series, lookback: int = 20) -> float | None:
+    """(1 + stock return) / (1 + index return) over `lookback` sessions ending at the stock's last date.
+    >1 means the stock outperformed Nifty. Ratio form stays meaningful when returns are negative."""
+    if len(stock_close) <= lookback:
+        return None
+    idx = index_close.loc[: stock_close.index[-1]]
+    if len(idx) <= lookback:
+        return None
+    ri = idx.iloc[-1] / idx.iloc[-1 - lookback]
+    rs = stock_close.iloc[-1] / stock_close.iloc[-1 - lookback]
+    return float(rs / ri) if ri > 0 else None
