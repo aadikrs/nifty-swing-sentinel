@@ -1,0 +1,1 @@
+{"session_date":"2026-12-24","regime":{"enabled":true,"passed":true,"close":25280.4,"ema20":25558.63,"ema50":25010.62,"detail":"Nifty close 25280.40 > 50 EMA 25010.62; 20 EMA 25558.63 > 50 EMA"},"summary":{"scanned":50,"passed":0,"setup_a":0,"setup_b":0,"skipped_wide_stop":0,"stale":0,"incomplete":1},"demo":false,"passed":[]}
